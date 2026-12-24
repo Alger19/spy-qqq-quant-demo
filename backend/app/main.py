@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.alpaca import alpaca_session, router as alpaca_router
 from app.api.market import market_provider, router as market_router
 
 
@@ -14,6 +15,7 @@ from app.api.market import market_provider, router as market_router
 async def lifespan(_app: FastAPI):
     yield
     await market_provider.aclose()
+    await alpaca_session.disconnect()
 
 
 app = FastAPI(
@@ -36,3 +38,4 @@ app.add_middleware(
 )
 
 app.include_router(market_router)
+app.include_router(alpaca_router)

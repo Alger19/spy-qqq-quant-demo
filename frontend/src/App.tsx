@@ -21,6 +21,7 @@ import {
   fetchMarketSnapshot,
   getMarketWebSocketUrl,
 } from "./api/marketApi";
+import { AlpacaPaperPanel } from "./components/AlpacaPaperPanel";
 import { PriceMaChart } from "./components/PriceMaChart";
 import type {
   ChartRange,
@@ -60,6 +61,10 @@ function nowTimeStr(): string {
 }
 
 export default function App() {
+  // Active tab
+  const [activeTab, setActiveTab] = useState<"market" | "alpaca">("market");
+  const [alpacaConnected, setAlpacaConnected] = useState<boolean>(false);
+
   // Strategy indicator parameters
   const [maType, setMaType] = useState<MAType>("SMA");
   const [ixicMaPeriod, setIxicMaPeriod] = useState<number>(30);
@@ -338,11 +343,37 @@ export default function App() {
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-semibold tracking-tight text-slate-50">
-                  SPY / QQQ 量化交易策略 · 实时行情中心
+                  SPY / QQQ 量化交易策略 · 监控与模拟盘
                 </h1>
-                <span className="rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300 border border-sky-500/25">
-                  Step 1 · 实时行情接入
-                </span>
+                <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900 p-0.5 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("market")}
+                    className={`rounded-md px-2.5 py-1 font-medium transition ${
+                      activeTab === "market"
+                        ? "bg-sky-500 text-slate-950"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    实时行情监控
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("alpaca")}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition ${
+                      activeTab === "alpaca"
+                        ? "bg-sky-500 text-slate-950"
+                        : "text-slate-400 hover:text-slate-200"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        alpacaConnected ? "bg-emerald-400" : "bg-slate-500"
+                      }`}
+                    />
+                    Alpaca 模拟盘测试
+                  </button>
+                </div>
               </div>
               <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
                 {snapshot ? (
@@ -473,6 +504,13 @@ export default function App() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+        {activeTab === "alpaca" ? (
+          <AlpacaPaperPanel
+            liveQuotes={snapshot?.quotes}
+            onConnectionChange={setAlpacaConnected}
+          />
+        ) : (
+        <>
         {/* Error / Fallback Banners */}
         {snapshotError && (
           <div className="flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 p-4 text-sm text-rose-200">
@@ -921,6 +959,8 @@ export default function App() {
             </div>
           )}
         </section>
+        </>
+        )}
       </main>
     </div>
   );
